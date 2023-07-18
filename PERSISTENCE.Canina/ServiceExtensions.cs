@@ -56,6 +56,7 @@ namespace PERSISTENCE.Canina
 
             service.AddTransient<IAccountService, AccountService>();
             service.AddScoped<IEmailService,EmailService>();
+            service.AddScoped<ICitaService, CitaService>();
 
             #endregion
 
