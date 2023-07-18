@@ -2,85 +2,106 @@
 using APLICATION.Feauters.Canino.Commands.CreateCommand;
 using APLICATION.Feauters.Centros.Commands.CreateCentroCommand;
 using APLICATION.Feauters.Citas.Commands.CreateCitasCommand;
-using APLICATION.Feauters.Vacunadores.Commands.CreateCommand;
 using APLICATION.Feauters.Vacunaciones.Commands.CreateVacunacionCommand;
+using APLICATION.Feauters.Vacunadores.Commands.CreateCommand;
 using APLICATION.Feauters.Vacunas.Commands.CreateVacunaCommand;
 using AutoMapper;
+using DOMAIN.Canina;
 using DOMAIN.Canina.Entities;
-using APLICATION.Feauters.Propietarios.Commands.CreateCommand;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace APLICATION.Mappings
 {
-    public class GeneralProfile : Profile
-    {
-        public GeneralProfile()
-        {
+	public class GeneralProfile : Profile
+	{
+		public GeneralProfile()
+		{
 
-            //canino
-            #region
-            CreateMap<Canino, CaninoDto>();
-            #endregion
+			CreateMap<Canino, CaninoDto>()
+				.ForMember(X => X.Sexo, act => act.MapFrom(x => x.Sexo.ToString()))
+				.ForMember(X => X.Estatus, act => act.MapFrom(x => x.Estatus.ToString()));
 
-            #region Commands
-            CreateMap<CreateCaninoCommand, Canino>();
-            #endregion
-            //centro
-            #region
-            CreateMap<Centro, CentrosDto>();
-            #endregion
+			CreateMap<CreateCaninoCommand, Canino>()
+				.ForMember(X => X.Estatus, act => act.MapFrom(_ => Estados.Activo));
 
-            #region Commands
-            CreateMap<CreateCentroCommand, Centro>();
-            #endregion
-            //citas
-            #region
-            CreateMap<Cita, CitasDto>();
-            #endregion
 
-            #region Commands
-            CreateMap<CreateCitaCommand, Cita>();
-            #endregion
-            //vacunaciones
-            #region
-            CreateMap<Vacunacion, VacunacionesDto>();
-            #endregion
+			//centro
+			#region
+			CreateMap<Centro, CentrosDto>()
+			.ForMember(X => X.Estado, act => act.MapFrom(x => x.Estatus));
+			#endregion
 
-            #region Commands
-            CreateMap<CreateVacunacionCommand, Vacunacion>();
-            #endregion
-            //vacunas
-            #region
-            CreateMap<Vacuna, VacunasDto>();
-            #endregion
+			#region Commands
+			CreateMap<CreateCentroCommand, Centro>()
+				.ForMember(X => X.Estatus, act => act.MapFrom(_ => Estados.Activo));
 
-            #region Commands
-            CreateMap<CreateVacunaCommand, Vacuna>();
-            #endregion
+			#endregion
 
-            #region 
-            CreateMap<Usuario, UsuarioDto>();
-            #endregion
 
-            //propietario
-            #region
-            CreateMap<Propietario, PropietariosDto>();
-            #endregion
+			CreateMap<Cita, CitasDto>();
+			CreateMap<Canino, CitasCaninoDto>();
+			CreateMap<Vacunador, CitasVacunadorDto>();
+			CreateMap<Centro, CitasCentroDto>();
+			CreateMap<Propietario, CitasPropietarioDto>();
+			CreateMap<CreateCitaCommand, Cita>()
+				.ForMember(x => x.Estatus, act => act.MapFrom(_ => Estados.Activo))
+				.ForMember(X => X.Hora, act => act.MapFrom(x=>x.Hora.ToString()));
 
-            #region Commands
-            CreateMap<CreatePropietarioCommand,Propietario>();
-            #endregion
 
-            //vacunadores
-            #region
-            CreateMap<Vacunador, VacunadoresDto>();
-            #endregion
+			CreateMap<Vacunacion, VacunacionesDto>();
+			CreateMap<Canino, VacunacionCaninoDto>();
+			CreateMap<Vacunador, VacunacionVacunadorDto>()
+				.ForMember(x => x.Nombre, src => src.MapFrom(x => $"{x.Nombre} {x.Apellido}"));
+			CreateMap<Vacuna, VacunacionVacunaDto>();
+			CreateMap<Centro, VacunacionCentroDto>();
 
-            #region Commands
-            CreateMap<CreateVacunadoresCommand, Vacunador>();
-            #endregion
-        }
-    }
+
+			CreateMap<CreateVacunacionCommand, Vacunacion>()
+				.ForMember(x => x.Dosis, src => src.MapFrom(x => ObtenerDosis(x.Dosis)));
+
+			CreateMap<Vacuna, VacunasDto>()
+				.ForMember(x => x.Nombre, src => src.MapFrom(x => $"{x.Nombre}-{x.Lote}"))
+				.ForMember(x => x.CantidadDisponible,
+				src => src.MapFrom(x => x.VacunaInventario.CantidadDisponible))
+				.ForMember(x => x.Estado, src => src.MapFrom(x => x.Estatus));
+
+			CreateMap<CreateVacunaCommand, Vacuna>()
+				.ForMember(x => x.Lote, dest => dest.MapFrom(x => x.Lote.ToUpper()));
+
+
+			CreateMap<Usuario, UsuarioDto>();
+
+			//propietarios
+			CreateMap<Propietario, PropietariosDto>()
+				.ForMember(X => X.Email, act => act.MapFrom(x => x.Usuario.Email))
+				.ForMember(x=>x.Username, src=>src.MapFrom(x=>x.Usuario.UserName));
+
+			//vacunadores
+			CreateMap<Vacunador, VacunadoresDto>();
+			CreateMap<CreateVacunadoresCommand, Vacunador>();
+
+
+			//admin
+			CreateMap<Administrador, AdministradoresDto>()
+				.ForMember(x => x.Email, src => src.MapFrom(x => x.Usuario.Email))
+				.ForMember(x => x.Username, src => src.MapFrom(x => x.Usuario.UserName))
+				.ForMember(x => x.UsuarioId, src => src.MapFrom(x => x.Usuario.Id))
+				.ForMember(x => x.TipoUsuario, src => src.MapFrom(x => x.Usuario.TipoUsuario));
+
+
+		}
+		private string ObtenerDosis(int dosis)
+		{
+			return dosis switch
+			{
+				1 => "1ra",
+				2 => "2da",
+				3 => "3ra",
+				4 => "4ta",
+				5 => "5ta",
+				_ => string.Empty
+			};
+		}
+	}
+
+
 }

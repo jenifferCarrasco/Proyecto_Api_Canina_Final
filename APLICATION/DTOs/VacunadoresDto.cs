@@ -1,21 +1,15 @@
-﻿using DOMAIN.Canina.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using DOMAIN.Canina.Enum;
 
 namespace APLICATION.DTOs
 {
-    public class VacunadoresDto
+	public class VacunadoresDto
     {
         public string Id { get; set; }
         public string Nombre { get; set; }
         public string Apellido { get; set; }
-
         public string Cedula { get; set; }
         public string Direccion { get; set; }
         public string Telefono { get; set; }
-        public string UsuarioId { get; set; }
-        public Usuario Usuario { get; set; }
-        public ICollection<Vacunacion> Vacunaciones { get; set; }
-    }
+		public Generos Sexo { get; set; }
+	}
 }

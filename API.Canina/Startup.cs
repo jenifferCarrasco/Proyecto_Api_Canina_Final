@@ -11,6 +11,7 @@ using Microsoft.OpenApi.Models;
 using PERSISTENCE.Canina;
 using Shared;
 using System.Reflection;
+using System.Text.Json.Serialization;
 
 namespace API.Canina
 {
@@ -29,15 +30,21 @@ namespace API.Canina
 			services.AddAplicationLayer();
 			services.AddSharedInfraestructure(Configuration);
 			services.AddPersistenceInfraestructure(Configuration);
-			services.AddControllers();
+			services.AddControllers().AddJsonOptions(json =>
+			{
+				//json.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+				json.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+			});
 			services.AddApiVersioningExtension();
 			services.AddValidatorsFromAssemblyContaining<Startup>();
 			services.AddControllers();
 			services.AddMediatR(typeof(Startup).GetTypeInfo().Assembly);
+			services.AddCors();
 
 			services.AddSwaggerGen(c =>
 			{
 				c.SwaggerDoc("v1", new OpenApiInfo { Title = "Api_Canina", Version = "v1" });
+				c.EnableAnnotations();
 			});
 		}
 
@@ -50,7 +57,13 @@ namespace API.Canina
 				app.UseSwagger();
 				app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Api_Canina v1"));
 			}
-
+			
+			app.UseCors(builder =>
+			{
+				builder.WithOrigins("http://localhost:4200")
+					   .AllowAnyHeader()
+					   .AllowAnyMethod();
+			});
 			app.UseHttpsRedirection();
 
 			app.UseRouting();

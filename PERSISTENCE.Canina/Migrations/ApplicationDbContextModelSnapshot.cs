@@ -104,8 +104,8 @@ namespace PERSISTENCE.Canina.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
-                    b.Property<bool>("Sexo")
-                        .HasColumnType("bit");
+                    b.Property<int>("Sexo")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -177,12 +177,18 @@ namespace PERSISTENCE.Canina.Migrations
                     b.Property<DateTime>("FechaCita")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Hora")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("LastModified")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("LastModifiedBy")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
+
+                    b.Property<Guid>("PropietarioId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("VacunadorId")
                         .HasColumnType("uniqueidentifier");
@@ -193,9 +199,51 @@ namespace PERSISTENCE.Canina.Migrations
 
                     b.HasIndex("CentroId");
 
+                    b.HasIndex("PropietarioId");
+
                     b.HasIndex("VacunadorId");
 
                     b.ToTable("Citas");
+                });
+
+            modelBuilder.Entity("DOMAIN.Canina.Entities.Inventario", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("CantidadDisponible")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CantidadIngresada")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CantidadUtilizada")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime?>("LastModified")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<Guid>("VacunaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VacunaId")
+                        .IsUnique();
+
+                    b.ToTable("Inventario");
                 });
 
             modelBuilder.Entity("DOMAIN.Canina.Entities.Propietario", b =>
@@ -237,6 +285,9 @@ namespace PERSISTENCE.Canina.Migrations
                         .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("Sexo")
+                        .HasColumnType("int");
 
                     b.Property<string>("Telefono")
                         .IsRequired()
@@ -343,9 +394,6 @@ namespace PERSISTENCE.Canina.Migrations
 
                     b.Property<int>("Estatus")
                         .HasColumnType("int");
-
-                    b.Property<DateTime>("FechaCaducidad")
-                        .HasColumnType("datetime2");
 
                     b.Property<string>("Laboratorio")
                         .IsRequired()
@@ -464,6 +512,9 @@ namespace PERSISTENCE.Canina.Migrations
                         .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("Sexo")
+                        .HasColumnType("int");
 
                     b.Property<string>("Telefono")
                         .IsRequired()
@@ -620,7 +671,7 @@ namespace PERSISTENCE.Canina.Migrations
                     b.HasOne("DOMAIN.Canina.Entities.Propietario", "Propietario")
                         .WithMany("Caninos")
                         .HasForeignKey("PropietarioId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Propietario");
@@ -631,26 +682,45 @@ namespace PERSISTENCE.Canina.Migrations
                     b.HasOne("DOMAIN.Canina.Entities.Canino", "Canino")
                         .WithMany("Citas")
                         .HasForeignKey("CaninoId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("DOMAIN.Canina.Entities.Centro", "Centro")
                         .WithMany("Citas")
                         .HasForeignKey("CentroId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DOMAIN.Canina.Entities.Propietario", "Propietario")
+                        .WithMany("Citas")
+                        .HasForeignKey("PropietarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("DOMAIN.Canina.Entities.Vacunador", "Vacunador")
-                        .WithMany()
+                        .WithMany("Citas")
                         .HasForeignKey("VacunadorId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Canino");
 
                     b.Navigation("Centro");
 
+                    b.Navigation("Propietario");
+
                     b.Navigation("Vacunador");
+                });
+
+            modelBuilder.Entity("DOMAIN.Canina.Entities.Inventario", b =>
+                {
+                    b.HasOne("DOMAIN.Canina.Entities.Vacuna", "Vacuna")
+                        .WithOne("VacunaInventario")
+                        .HasForeignKey("DOMAIN.Canina.Entities.Inventario", "VacunaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Vacuna");
                 });
 
             modelBuilder.Entity("DOMAIN.Canina.Entities.Propietario", b =>
@@ -765,6 +835,8 @@ namespace PERSISTENCE.Canina.Migrations
             modelBuilder.Entity("DOMAIN.Canina.Entities.Propietario", b =>
                 {
                     b.Navigation("Caninos");
+
+                    b.Navigation("Citas");
                 });
 
             modelBuilder.Entity("DOMAIN.Canina.Entities.Usuario", b =>
@@ -774,8 +846,15 @@ namespace PERSISTENCE.Canina.Migrations
                     b.Navigation("Propietario");
                 });
 
+            modelBuilder.Entity("DOMAIN.Canina.Entities.Vacuna", b =>
+                {
+                    b.Navigation("VacunaInventario");
+                });
+
             modelBuilder.Entity("DOMAIN.Canina.Entities.Vacunador", b =>
                 {
+                    b.Navigation("Citas");
+
                     b.Navigation("Vacunaciones");
                 });
 #pragma warning restore 612, 618

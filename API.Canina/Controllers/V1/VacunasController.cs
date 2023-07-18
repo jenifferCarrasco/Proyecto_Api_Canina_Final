@@ -1,9 +1,11 @@
 ﻿using APLICATION.Feauters.Vacunas.Commands.CreateVacunaCommand;
 using APLICATION.Feauters.Vacunas.Commands.DeleteVacunaCommand;
+using APLICATION.Feauters.Vacunas.Commands.UpdateInventarioCommand;
 using APLICATION.Feauters.Vacunas.Commands.UpdateVacunaCommand;
 using APLICATION.Feauters.Vacunas.Queries.GetAllVacuna;
 using APLICATION.Feauters.Vacunas.Queries.GetVacunaById;
 using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
 using System;
 using System.Threading.Tasks;
 
@@ -14,36 +16,43 @@ namespace API.Canina.Controllers.v1
     public class VacunasController : BaseApiController
     {
         //Get api/<controller>
-        [HttpGet()]
-        public async Task<IActionResult> GetAll([FromQuery] GetAllVacunaParameter filter)
+        [HttpGet]
+		[SwaggerOperation(Summary = "All Users: Obtener Vacunas")]
+		public async Task<IActionResult> GetAll([FromQuery] GetAllVacunaQuery query)
         {
-            return Ok(await Mediator.Send(new GetAllVacunaQuery
-            {
-                PageNumber = filter.PageNumber,
-                PageSize = filter.PageSize,
-                Nombre = filter.Nombre,
-                Laboratorio = filter.Laboratorio
-            }));
+            return Ok(await Mediator.Send(query));
         }
 
-        //Get api/<controller>/5
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(Guid id)
+		[SwaggerOperation(Summary = "Only Administrador: Obtener vacuna")]
+
+		public async Task<IActionResult> GetById(Guid id)
         {
             return Ok(await Mediator.Send(new GetVacunaByIdQuery { Id = id }));
         }
 
         //POST api/<controller>
         [HttpPost]
-        //[Authorize(Roles ="Admin")]
-        public async Task<IActionResult> Post(CreateVacunaCommand createClientCommand)
+		[SwaggerOperation(Summary = "Only Administrador: Crear Vacuna")]
+		public async Task<IActionResult> Post(CreateVacunaCommand createClientCommand)
         {
             return Ok(await Mediator.Send(createClientCommand));
         }
-        //PUT api/<controller>/5
-        [HttpPut("{id}")]
-        //[Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Put(Guid id, UpdateVacunaCommand updateClientCommand)
+
+		[HttpPut("Inventario/{id}")]
+		[SwaggerOperation(Summary = "Only Administrador: Actualizar inventario vacuna")]
+		public async Task<IActionResult> Put(Guid id, UpdateInventarioCommand command)
+		{
+			if (id != command.Id)
+				return BadRequest();
+			return Ok(await Mediator.Send(command));
+		}
+
+		//PUT api/<controller>/5
+		[HttpPut("{id}")]
+		[SwaggerOperation(Summary = "Only Administrador: Actualizar vacunas")]
+
+		public async Task<IActionResult> Put(Guid id, UpdateVacunaCommand updateClientCommand)
         {
             if (id != updateClientCommand.Id)
                 return BadRequest();
@@ -51,8 +60,9 @@ namespace API.Canina.Controllers.v1
         }
         //DELETE api/<controller>/5
         [HttpDelete("{id}")]
-        //[Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(Guid id)
+		[SwaggerOperation(Summary = "Only Administrador: Eliminar vacuna")]
+
+		public async Task<IActionResult> Delete(Guid id)
         {
 
             return Ok(await Mediator.Send(new DeleteVacunaCommand { Id = id }));

@@ -1,22 +1,18 @@
-﻿using DOMAIN.Canina.Entities;
+﻿using DOMAIN.Canina.Enum;
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace APLICATION.DTOs
 {
-    public class PropietariosDto
+	public class PropietariosDto
     {
-        public string Id { get; set; }
+        public Guid Id { get; set; }
         public string Nombre { get; set; }
-        public string Apellido { get; set; }
-
-        public string Cedula { get; set; }
-        public string Direccion { get; set; }
-        public string Telefono { get; set; }
-
-        public string UsuarioId { get; set; }
-        public Usuario Usuario { get; set; }
-        public ICollection<Canino> Caninos { get; set; }
+		public string Apellido { get; set; }
+		public string Cedula { get; set; }
+		public Generos Sexo { get; set; }
+		public string Direccion { get; set; }
+		public string Telefono { get; set; }
+        public string Email { get; set; }
+        public string Username { get; set; }
     }
 }

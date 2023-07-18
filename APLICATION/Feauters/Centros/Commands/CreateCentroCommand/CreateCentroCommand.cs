@@ -1,7 +1,6 @@
 ﻿using APLICATION.Wrappers;
 using Application.Interface;
 using AutoMapper;
-using DOMAIN.Canina;
 using DOMAIN.Canina.Entities;
 using MediatR;
 using System;
@@ -15,7 +14,6 @@ namespace APLICATION.Feauters.Centros.Commands.CreateCentroCommand
     {
         public string Nombre { get; set; }
         public string Direccion { get; set; }
-        public Estados Estatus { get; set; }
 
     }
     public class CreateCentroCommandHandler : IRequestHandler<CreateCentroCommand, Response<Guid>>
