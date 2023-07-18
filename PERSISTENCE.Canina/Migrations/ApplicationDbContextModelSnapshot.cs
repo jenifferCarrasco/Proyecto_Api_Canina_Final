@@ -177,6 +177,9 @@ namespace PERSISTENCE.Canina.Migrations
                     b.Property<DateTime>("FechaCita")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Hora")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("LastModified")
                         .HasColumnType("datetime2");
 

@@ -1,4 +1,5 @@
-﻿using DOMAIN.Common;
+﻿using DOMAIN.Canina.Enum;
+using DOMAIN.Common;
 using System;
 
 namespace DOMAIN.Canina.Entities
@@ -15,6 +16,7 @@ namespace DOMAIN.Canina.Entities
 		public virtual Propietario Propietario { get; set; }
 		public Estados Estatus { get; set; }
         public DateTime FechaCita { get; set; }
+        public string Hora { get; set; }
 
     }
 }

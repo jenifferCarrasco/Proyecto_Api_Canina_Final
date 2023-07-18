@@ -7,7 +7,8 @@ namespace APLICATION.DTOs
     {
 		public Guid Id { get; set; }
 		public DateTime FechaCita { get; set; }
-		public Estados Estatus { get; set; }
+        public string Hora { get; set; }
+        public Estados Estatus { get; set; }
 		public CitasCentroDto Centro { get; set; }
 		public CitasPropietarioDto Propietario { get; set; }
 		public CitasCaninoDto Canino { get; set; }
