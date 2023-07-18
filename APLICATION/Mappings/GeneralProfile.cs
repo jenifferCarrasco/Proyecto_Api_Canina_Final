@@ -43,7 +43,8 @@ namespace APLICATION.Mappings
 			CreateMap<Centro, CitasCentroDto>();
 			CreateMap<Propietario, CitasPropietarioDto>();
 			CreateMap<CreateCitaCommand, Cita>()
-				.ForMember(x => x.Estatus, act => act.MapFrom(_ => Estados.Activo));
+				.ForMember(x => x.Estatus, act => act.MapFrom(_ => Estados.Activo))
+				.ForMember(X => X.Hora, act => act.MapFrom(x=>x.Hora.ToString()));
 
 
 			CreateMap<Vacunacion, VacunacionesDto>();
