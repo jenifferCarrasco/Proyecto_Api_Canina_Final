@@ -12,7 +12,7 @@ namespace APLICATION.Parameters
         public RequestParameter() {
 
             this.PageNumber = 1;
-            this.PageSize = 10;
+            this.PageSize = 50;
 
         }
 

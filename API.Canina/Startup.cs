@@ -1,6 +1,7 @@
 using API.Canina.Extensions;
 using Application;
 using FluentValidation;
+using Hangfire;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -41,6 +42,9 @@ namespace API.Canina
 			services.AddMediatR(typeof(Startup).GetTypeInfo().Assembly);
 			services.AddCors();
 
+			services.AddHangfire(x => x.UseSqlServerStorage(Configuration.GetConnectionString("DefaultConnection")));
+			services.AddHangfireServer();
+
 			services.AddSwaggerGen(c =>
 			{
 				c.SwaggerDoc("v1", new OpenApiInfo { Title = "Api_Canina", Version = "v1" });
@@ -67,6 +71,7 @@ namespace API.Canina
 			app.UseHttpsRedirection();
 
 			app.UseRouting();
+			app.UseHangfireDashboard();
 
 			app.UseAuthorization();
 			app.UseAuthentication();
